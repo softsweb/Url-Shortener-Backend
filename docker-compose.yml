@@ -1,0 +1,48 @@
+services:
+  backend:
+    build: .
+    container_name: url-shortener-backend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mariadb
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      DB_HOST: mariadb
+      DB_USER: mariadb
+      DB_PASSWORD: secret
+      DB_NAME: urlshortener
+      PORT: 3000
+    labels:
+      - "traefik.http.routers.urlsbackend.entrypoints=websecure"
+      - "traefik.http.routers.urlsbackend.rule=Host(`YOUR_DOMAIN_HERE`)"
+      - "traefik.http.routers.urlsbackend.tls=true"
+      - "traefik.http.routers.urlsbackend.tls.certresolver=production"
+      - "traefik.http.services.urlbackend.loadbalancer.server.port=3000"
+    networks:
+      - traefik
+
+  mariadb:
+    image: mariadb:10.5
+    container_name: iq-shortener-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: urlshortener
+      MYSQL_USER: mariadb
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - traefik
+
+networks:
+  traefik:
+    external: true
+
+volumes:
+  mariadb_data:
